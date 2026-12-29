@@ -3,7 +3,7 @@
 Every Swap event is decoded by hand from its hex data (see decode_swap). Nothing comes from an indexer.
 Safe to stop and restart: finished block ranges and finished days are skipped.
 """
-import argparse, datetime as dt, io, json, time, urllib.request, zipfile
+import argparse, datetime as dt, io, json, os, time, urllib.request, zipfile
 from concurrent.futures import ThreadPoolExecutor
 import duckdb, pandas as pd
 
@@ -58,7 +58,7 @@ def block_at(ts):
 def main():
     a = argparse.ArgumentParser(); a.add_argument("--db", default="data/swaps.duckdb")
     a.add_argument("--start", default="2026-11-24"); a.add_argument("--days", type=int, default=30); a.add_argument("--step", type=int, default=1000)
-    a = a.parse_args(); con = duckdb.connect(a.db)
+    a = a.parse_args(); os.makedirs(os.path.dirname(a.db) or ".", exist_ok=True); con = duckdb.connect(a.db)
     con.execute("CREATE TABLE IF NOT EXISTS pools(pool VARCHAR PRIMARY KEY, fee_bp DOUBLE, protocol_share DOUBLE)")
     con.execute("CREATE TABLE IF NOT EXISTS done_blocks(lo BIGINT PRIMARY KEY, hi BIGINT, n INT)")
     con.execute("CREATE TABLE IF NOT EXISTS done_days(day DATE PRIMARY KEY)")
